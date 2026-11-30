@@ -1,0 +1,20 @@
+name: Build IPA
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip MyIPTV.zip
+          cd MyIPTV
+          brew install xcodegen
+          xcodegen
+          xcodebuild -project MyIPTV.xcodeproj -scheme MyIPTV -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/MyIPTV.app Payload/
+          zip -qr ../MyIPTV.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyIPTV-ipa
+          path: MyIPTV.ipa
